@@ -1,4 +1,4 @@
-const V='gg-1e381cb0b1',N=36
+const V='gg-33067da317',N=36
 const part=i=>'g'+String(i).padStart(2,'0')+'.bin'
 self.addEventListener('install',()=>self.skipWaiting())
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -14,7 +14,7 @@ for(;;){
 if(!reader){
 if(i>=N){c.close();return}
 const url=new URL(part(i++),self.registration.scope).href
-const r=await cache.match(url)||await fetch(url)
+const r=await cache.match(url)||await fetch(url,{cache:'no-cache'})
 if(!r.ok)throw new Error(url)
 reader=r.body.getReader()
 }
