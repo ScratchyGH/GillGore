@@ -1,4 +1,4 @@
-const V='gg-ae524b084f',N=36
+const V='gg-1e381cb0b1',N=36
 const part=i=>'g'+String(i).padStart(2,'0')+'.bin'
 self.addEventListener('install',()=>self.skipWaiting())
 self.addEventListener('activate',e=>e.waitUntil((async()=>{

@@ -15,7 +15,7 @@ h1{margin:0;font-size:clamp(56px,13vw,150px);font-weight:400;color:#ff5a4f;text-
 <div id="bar"><div id="fill"></div></div>
 <div id="msg">LOADING</div>
 <script>
-const V='gg-ae524b084f',N=36,SIZE=131810573
+const V='gg-1e381cb0b1',N=36,SIZE=131810596
 const $=id=>document.getElementById(id)
 const part=i=>new URL('g'+String(i).padStart(2,'0')+'.bin',location.href).href
 async function load(){
@@ -28,7 +28,7 @@ while(next<N){
 const i=next++,url=part(i)
 let r=await cache.match(url)
 if(!r){
-r=await fetch(url)
+r=await fetch(url,{cache:'no-cache'})
 if(!r.ok)throw new Error('part '+i+' failed, reload the page')
 await cache.put(url,r.clone())
 }
