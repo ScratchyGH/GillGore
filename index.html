@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GillGore</title>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(circle at 50% 35%,#3a0d10,#0b0405 70%);color:#f6e6df;font:20px 'Luckiest Guy',Impact,sans-serif;letter-spacing:1px;text-align:center}
+h1{margin:0;font-size:clamp(56px,13vw,150px);font-weight:400;color:#ff5a4f;text-shadow:0 6px 0 #5c0d0d}
+button{font:inherit;font-size:30px;padding:16px 54px 10px;border:0;border-radius:14px;background:#ff5a4f;color:#220506;box-shadow:0 6px 0 #7a1512;cursor:pointer}
+button#exe{font-size:19px;padding:11px 28px 7px;background:#2b1214;color:#f6e6df;box-shadow:0 4px 0 #000}
+button:disabled{opacity:.5;cursor:default}
+#bar{width:min(520px,80vw);height:14px;border-radius:8px;background:#2b1214;overflow:hidden;visibility:hidden}
+#fill{height:100%;width:0;background:#ff5a4f}
+#msg{min-height:24px}
+</style>
+<h1>GILLGORE</h1>
+<button id="play">PLAY</button>
+<button id="exe">DOWNLOAD .EXE</button>
+<div id="bar"><div id="fill"></div></div>
+<div id="msg"></div>
+<script>
+const V='gg-ae524b084f',N=36,SIZE=131810573,EXE=138648064
+const $=id=>document.getElementById(id)
+const part=i=>new URL('g'+String(i).padStart(2,'0')+'.bin',location.href).href
+const busy=on=>{$('play').disabled=$('exe').disabled=on;$('bar').style.visibility=on?'visible':'hidden'}
+async function parts(){
+const cache=await caches.open(V),out=Array(N)
+let next=0,got=0
+const one=async()=>{
+while(next<N){
+const i=next++,url=part(i)
+let r=await cache.match(url)
+if(!r){
+r=await fetch(url)
+if(!r.ok)throw new Error('part '+i+' failed')
+await cache.put(url,r.clone())
+}
+out[i]=await r.blob()
+got+=out[i].size
+$('fill').style.width=got/SIZE*100+'%'
+$('msg').textContent=Math.round(got/1048576)+' / '+Math.round(SIZE/1048576)+' MB'
+}
+}
+await Promise.all([one(),one(),one(),one(),one(),one()])
+return out
+}
+const unzip=async name=>new Response((await fetch(name)).body.pipeThrough(new DecompressionStream('gzip'))).blob()
+const run=fn=>async()=>{
+busy(true)
+try{await fn()}catch(e){$('msg').textContent=e.message;busy(false)}
+}
+$('play').onclick=run(async()=>{
+await navigator.serviceWorker.register('sw.js')
+await navigator.serviceWorker.ready
+await parts()
+$('msg').textContent='STARTING'
+location.href='play.html'
+})
+$('exe').onclick=run(async()=>{
+const game=await parts()
+const file=new Blob([await unzip('head.bin'),...game,await unzip('tail.bin')],{type:'application/octet-stream'})
+if(file.size!==EXE)throw new Error('download incomplete, try again')
+const a=document.createElement('a')
+a.href=URL.createObjectURL(file)
+a.download='GillGore.exe'
+a.click()
+$('msg').textContent='SAVED'
+busy(false)
+})
+addEventListener('pageshow',()=>{busy(false);$('msg').textContent=''})
+</script>
